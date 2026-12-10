@@ -1,22 +1,25 @@
 <?php
 
-class Ticket
+require_once __DIR__ . '/Technician.php';
+require_once __DIR__ . '/Comment.php';
+require_once __DIR__ . '/Contract/NotifiableInterface.php';
+
+class Ticket implements NotifiableInterface
 {
-    private int $id;
     private string $title;
-    private string $description;
     private string $priority;
     private string $status;
+    private ?Technician $assignedTechnician = null;
+    private array $comments = [];
 
     public function __construct(
-        int $id,
+        private int $id,
         string $title,
-        string $description,
+        private string $description,
         string $priority,
-        string $status
+        string $status,
+        private User $creator
     ) {
-        $this->id = $id;
-        $this->description = $description;
         $this->changeTitle($title);
         $this->changePriority($priority);
         $this->changeStatus($status);
@@ -42,13 +45,34 @@ class Ticket
         return $this->status;
     }
 
-    public function display(): void
+    public function getCreator(): User
     {
-        echo 'Identifiant : ' . $this->id . PHP_EOL;
-        echo 'Titre : ' . $this->title . PHP_EOL;
-        echo 'Description : ' . $this->description . PHP_EOL;
-        echo 'Priorité : ' . $this->priority . PHP_EOL;
-        echo 'Statut : ' . $this->status . PHP_EOL;
+        return $this->creator;
+    }
+
+    public function assignTo(Technician $technician): void
+    {
+        $this->assignedTechnician = $technician;
+    }
+
+    public function getAssignedTechnician(): ?Technician
+    {
+        return $this->assignedTechnician;
+    }
+
+    public function unassign(): void
+    {
+        $this->assignedTechnician = null;
+    }
+
+    public function addComment(Comment $comment): void
+    {
+        $this->comments[] = $comment;
+    }
+
+    public function getComments(): array
+    {
+        return $this->comments;
     }
 
     public function changeTitle(string $newTitle): void
@@ -88,4 +112,30 @@ class Ticket
     {
         $this->changeStatus('ferme');
     }
+
+    public function display(): void
+    {
+        $technicianName = $this->assignedTechnician?->getName() ?? 'Aucun';
+
+        echo 'Identifiant : ' . $this->id . PHP_EOL;
+        echo 'Titre : ' . $this->title . PHP_EOL;
+        echo 'Description : ' . $this->description . PHP_EOL;
+        echo 'Priorité : ' . $this->priority . PHP_EOL;
+        echo 'Statut : ' . $this->status . PHP_EOL;
+        echo 'Créateur : ' . $this->creator->getName() . PHP_EOL;
+        echo 'Technicien : ' . $technicianName . PHP_EOL;
+        echo 'Commentaires : ' . count($this->comments) . PHP_EOL;
+
+        foreach ($this->comments as $comment) {
+            echo '- ' . $comment->getAuthor()->getName()
+                . ' : ' . $comment->getMessage() . PHP_EOL;
+        }
+    }
+
+    public function getNotificationMessage(): string
+    {
+        return 'Le ticket #' . $this->id . ' "' . $this->title
+            . '" a pour état ' . $this->status . '.';
+    }
 }
+

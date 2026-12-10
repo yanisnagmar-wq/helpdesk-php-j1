@@ -1,13 +1,17 @@
 <?php
 
+require_once __DIR__ . '/src/Client.php';
 require_once __DIR__ . '/src/Ticket.php';
+
+$creator = new Client(1, 'Alice Martin', 'alice@example.com');
 
 $ticket1 = new Ticket(
     1,
     'Ordinateur ne démarre plus',
     "L'écran reste noir quand j'appuie sur le bouton de démarrage.",
     'haute',
-    'ouvert'
+    'ouvert',
+    $creator
 );
 
 $ticket2 = new Ticket(
@@ -15,7 +19,8 @@ $ticket2 = new Ticket(
     'Problème de connexion Wi-Fi',
     "L'ordinateur se déconnecte du réseau Wi-Fi.",
     'normale',
-    'ouvert'
+    'ouvert',
+    $creator
 );
 
 $ticket3 = new Ticket(
@@ -23,7 +28,8 @@ $ticket3 = new Ticket(
     'Accès à la messagerie impossible',
     "Un message d'erreur apparaît à la connexion.",
     'critique',
-    'ouvert'
+    'ouvert',
+    $creator
 );
 
 $tickets = [$ticket1, $ticket2, $ticket3];
