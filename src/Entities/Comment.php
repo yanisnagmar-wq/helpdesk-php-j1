@@ -1,7 +1,8 @@
 <?php
 
-require_once __DIR__ . '/User.php';
-require_once __DIR__ . '/Contract/NotifiableInterface.php';
+namespace App\Entities;
+
+use App\Contract\NotifiableInterface;
 
 class Comment implements NotifiableInterface
 {

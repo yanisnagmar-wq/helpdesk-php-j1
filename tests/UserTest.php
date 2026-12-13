@@ -1,7 +1,10 @@
 <?php
 
-require_once __DIR__ . '/../src/Client.php';
-require_once __DIR__ . '/../src/Technician.php';
+use App\Entities\User;
+use App\Entities\Client;
+use App\Entities\Technician;
+
+require_once __DIR__ . '/../autoload.php';
 
 $userClass = new ReflectionClass(User::class);
 assert(!$userClass->isInstantiable(), 'User doit être abstraite.');

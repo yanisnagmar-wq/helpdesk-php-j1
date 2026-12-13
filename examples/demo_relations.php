@@ -1,7 +1,11 @@
 <?php
 
-require_once __DIR__ . '/../src/Client.php';
-require_once __DIR__ . '/../src/Ticket.php';
+use App\Entities\Client;
+use App\Entities\Technician;
+use App\Entities\Ticket;
+use App\Entities\Comment;
+
+require_once __DIR__ . '/../autoload.php';
 
 $client = new Client(1, 'Alice Martin', 'alice@example.com');
 $technician = new Technician(2, 'Karim Dupont', 'karim@example.com', 'Réseau');

@@ -1,7 +1,9 @@
 <?php
 
-require_once __DIR__ . '/../src/Client.php';
-require_once __DIR__ . '/../src/Ticket.php';
+use App\Entities\Client;
+use App\Entities\Ticket;
+
+require_once __DIR__ . '/../autoload.php';
 
 $creator = new Client(1, 'Alice Martin', 'alice@example.com');
 $ticket = new Ticket(
