@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Entities\Account;
+use App\Exceptions\FieldException;
 use App\Entities\Ticket;
 use App\Exceptions\TicketException;
 use App\Repositories\TicketRepository;
@@ -20,23 +21,28 @@ class TicketService
     ) {
     }
 
+    private function clean(string $value): string
+    {
+        return preg_replace('/^[\s\p{Z}]+|[\s\p{Z}]+$/u', '', $value) ?? '';
+    }
+
     private function validate(string $title, string $description, string $priority): void
     {
         if (!preg_match('/^.{1,180}$/usD', $title)) {
-            throw new TicketException('Le titre doit contenir entre 1 et 180 caractères.');
+            throw new FieldException('title', 'Le titre doit contenir entre 1 et 180 caractères.');
         }
         if (strlen($description) > 65535 || !preg_match('/^.{10,}/us', $description)) {
-            throw new TicketException('La description doit contenir au moins 10 caractères et au plus 65 535 octets.');
+            throw new FieldException('description', 'La description doit contenir au moins 10 caractères et au plus 65 535 octets.');
         }
         if (!in_array($priority, self::PRIORITIES, true)) {
-            throw new TicketException('Priorité invalide.');
+            throw new FieldException('priority', 'Priorité invalide.');
         }
     }
 
     public function createTicket(string $title, string $description, string $priority): int
     {
-        $title = trim($title);
-        $description = trim($description);
+        $title = $this->clean($title);
+        $description = $this->clean($description);
         $this->validate($title, $description, $priority);
         if (!$this->users->findById($this->actor->getId())) {
             throw new TicketException('Auteur inconnu.');
@@ -73,23 +79,27 @@ class TicketService
     public function edit(int $id, string $title, string $description, string $priority): void
     {
         $ticket = $this->getTicket($id, 'edit');
-        $this->validate(trim($title), trim($description), $priority);
-        $updated = new Ticket($id, trim($title), trim($description), $priority,
+        $this->validate($this->clean($title), $this->clean($description), $priority);
+        $updated = new Ticket($id, $this->clean($title), $this->clean($description), $priority,
             $ticket->getStatus(), $ticket->getCreator());
-        $this->tickets->update($updated);
+        if (!$this->tickets->update($updated)) {
+            throw new TicketException('Le ticket a été supprimé entre-temps.');
+        }
     }
 
     public function changeStatus(int $id, string $status): void
     {
         $ticket = $this->getTicket($id, 'status');
         if (!in_array($status, self::STATUSES, true)) {
-            throw new TicketException('Statut invalide.');
+            throw new FieldException('status', 'Statut invalide.');
         }
         if ($status === 'closed' && $ticket->getStatus() === 'closed') {
-            throw new TicketException('Ce ticket est déjà fermé.');
+            throw new FieldException('status', 'Ce ticket est déjà fermé.');
         }
         $ticket->changeStatus($status);
-        $this->tickets->update($ticket);
+        if (!$this->tickets->update($ticket)) {
+            throw new TicketException('Le ticket a été supprimé entre-temps.');
+        }
     }
 
     public function deleteTicket(int $id): void

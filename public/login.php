@@ -24,8 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connexion · Helpdesk</title><link rel="stylesheet" href="style.css">
-<main class="login"><small>HELPDESK / ASSISTANCE</small><h1>Connexion</h1>
+<title>Connexion · Helpdesk</title><link rel="stylesheet" href="bootstrap.min.css"><link rel="stylesheet" href="style.css">
+<main class="login panel pad"><small>HELPDESK / ASSISTANCE</small><h1>Connexion</h1>
 <?php if ($error): ?><p role="alert"><?= h($error) ?></p><?php endif ?>
 <form method="post">
 <?php csrf() ?>

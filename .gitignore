@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+*.local.php
+*.local.ps1
+*.log
+*.tmp
+*.bak
+*.zip
+*.patch
+.idea/
+.vscode/
+vendor/
+.DS_Store
+Thumbs.db
