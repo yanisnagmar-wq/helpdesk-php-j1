@@ -1,0 +1,74 @@
+Tests locaux — PHP 8.4.28, PDO MySQL et MariaDB 11.8.9
+Tests CLI et compatibilité
+11.8.9-MariaDB-0+deb13u1 from Debian
+Tests des notifications réussis.
+Tests des relations réussis.
+Tests de l’héritage réussis.
+Connexion MySQL réussie. Même instance PDO réutilisée.
+OK - Authentification
+OK - Mauvais mot de passe refusé
+OK - Adresse inconnue refusée
+OK - E-mail unique
+OK - Clé étrangère
+OK - Création et lecture littérale du titre
+OK - Liste et statut initial
+OK - Liste complète
+OK - Modification relue en base
+OK - Titre vide
+OK - Description courte
+OK - Priorité inconnue
+OK - Suppression et recherche absente
+OK - Seconde suppression refusée
+Tests de validation du jour 1 réussis.
+
+Liste des tickets
+1 — Écran noir au démarrage — ouvert
+2 — Problème de messagerie — ouvert
+Détail du ticket 1 — Le PC démarre sans afficher d’image.
+Demandeur — Yanis
+
+Liste des tickets
+1 — Écran noir au démarrage — ferme
+2 — Problème de messagerie — ouvert
+Refus attendu — Le ticket 1 est déjà fermé.
+OK — Liste vide
+OK — Création et liste
+OK — Détail
+OK — Ticket absent
+OK — Titre vide refusé
+OK — Fermeture
+OK — Deuxième fermeture refusée
+OK — Premier ticket enregistré
+OK — Trois tickets enregistrés
+OK — Ticket réseau retrouvé
+OK — Identifiant inconnu
+OK — Suppression réussie
+OK — Liste après suppression
+OK — Seconde suppression refusée
+OK — Création et consultation
+OK — Demandeur associé
+OK — Le titre est obligatoire.
+OK — La description est obligatoire.
+OK — Le demandeur est obligatoire.
+OK — Aucun ticket invalide enregistré
+OK — Fermeture enregistrée
+OK — Le ticket 1 est déjà fermé.
+OK — Ticket 99 introuvable.
+OK — Suppression
+OK — Ticket 1 introuvable.
+
+Tests HTTP dans Chromium
+11.8.9-MariaDB-0+deb13u1 from Debian
+OK - Accès et modification anonymes bloqués
+OK - Connexion de alice
+OK - Jetons absent et invalide refusés
+OK - Déconnexion par GET refusée
+OK - Création et affichage HTML échappé
+OK - Accès bloqué après déconnexion
+OK - Connexion de luc
+OK - Lecture et modification du ticket d’un tiers refusées
+OK - Connexion de lea
+OK - Technicien autorisé à changer le statut, suppression refusée
+OK - Connexion de sam
+OK - Suppression par administrateur
+Base inconnue et mot de passe incorrect — connexion refusée, message générique sans identifiants dans les deux cas.

@@ -94,7 +94,7 @@ class Ticket implements NotifiableInterface
 
     public function changePriority(string $newPriority): void
     {
-        $allowedPriorities = ['basse', 'normale', 'haute', 'critique'];
+        $allowedPriorities = ['basse', 'normale', 'haute', 'critique', 'low', 'normal', 'high', 'urgent'];
 
         if (!in_array($newPriority, $allowedPriorities, true)) {
             throw new InvalidArgumentException('Priorité invalide.');
@@ -105,7 +105,7 @@ class Ticket implements NotifiableInterface
 
     public function changeStatus(string $newStatus): void
     {
-        $allowedStatuses = ['ouvert', 'en_cours', 'ferme'];
+        $allowedStatuses = ['ouvert', 'en_cours', 'ferme', 'open', 'in_progress', 'waiting', 'closed'];
 
         if (!in_array($newStatus, $allowedStatuses, true)) {
             throw new InvalidArgumentException('Statut invalide.');
@@ -116,7 +116,7 @@ class Ticket implements NotifiableInterface
 
     public function close(): void
     {
-        $this->changeStatus('ferme');
+        $this->changeStatus(in_array($this->status, ['ouvert', 'en_cours', 'ferme'], true) ? 'ferme' : 'closed');
     }
 
     public function display(): void

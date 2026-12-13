@@ -2,72 +2,101 @@
 
 namespace App\Services;
 
+use App\Entities\Account;
 use App\Entities\Ticket;
-use App\Entities\User;
 use App\Exceptions\TicketException;
-use App\Repositories\TicketRepositoryInterface;
+use App\Repositories\TicketRepository;
+use App\Repositories\UserRepository;
 
 class TicketService
 {
-    private int $nextId = 1;
+    public const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
+    public const STATUSES = ['open', 'in_progress', 'waiting', 'closed'];
 
-    public function __construct(private TicketRepositoryInterface $repository)
-    {
+    public function __construct(
+        private TicketRepository $tickets,
+        private UserRepository $users,
+        private Account $actor
+    ) {
     }
 
-    public function createTicket(string $title, string $description, ?User $user): Ticket
+    private function validate(string $title, string $description, string $priority): void
     {
-        if (trim($title) === '') {
-            throw new TicketException('Le titre est obligatoire.');
+        if (!preg_match('/^.{1,180}$/usD', $title)) {
+            throw new TicketException('Le titre doit contenir entre 1 et 180 caractères.');
         }
-        if (trim($description) === '') {
-            throw new TicketException('La description est obligatoire.');
+        if (strlen($description) > 65535 || !preg_match('/^.{10,}/us', $description)) {
+            throw new TicketException('La description doit contenir au moins 10 caractères et au plus 65 535 octets.');
         }
-        if ($user === null) {
-            throw new TicketException('Le demandeur est obligatoire.');
+        if (!in_array($priority, self::PRIORITIES, true)) {
+            throw new TicketException('Priorité invalide.');
         }
-
-        while ($this->repository->findById($this->nextId) !== null) {
-            $this->nextId++;
-        }
-
-        $ticket = new Ticket(
-            $this->nextId++,
-            trim($title),
-            trim($description),
-            'normale',
-            'ouvert',
-            $user
-        );
-        return $this->repository->save($ticket);
     }
 
-    public function getTicket(int $id): Ticket
+    public function createTicket(string $title, string $description, string $priority): int
     {
-        return $this->repository->findById($id)
-            ?? throw new TicketException("Ticket $id introuvable.");
+        $title = trim($title);
+        $description = trim($description);
+        $this->validate($title, $description, $priority);
+        if (!$this->users->findById($this->actor->getId())) {
+            throw new TicketException('Auteur inconnu.');
+        }
+        return $this->tickets->create(new Ticket(0, $title, $description, $priority, 'open', $this->actor));
     }
 
     public function getAllTickets(): array
     {
-        return $this->repository->findAll();
+        if (in_array($this->actor->getRole(), ['technician', 'admin'], true)) {
+            return $this->tickets->findAll();
+        }
+        return $this->tickets->findByUserId($this->actor->getId());
     }
 
-    public function closeTicket(int $id): Ticket
+    public function rights(Ticket $ticket): array
     {
-        $ticket = $this->getTicket($id);
-        if ($ticket->getStatus() === 'ferme') {
-            throw new TicketException("Le ticket $id est déjà fermé.");
-        }
-        $ticket->close();
-        return $this->repository->save($ticket);
+        $owner = $ticket->getCreator()->getId() === $this->actor->getId();
+        $admin = $this->actor->getRole() === 'admin';
+        $staff = $admin || $this->actor->getRole() === 'technician';
+        return ['read' => $owner || $staff, 'edit' => $owner || $admin,
+            'status' => $staff, 'delete' => $admin];
     }
 
-    public function deleteTicket(int $id): bool
+    public function getTicket(int $id, string $action = 'read'): Ticket
     {
-        if (!$this->repository->delete($id)) {
-            throw new TicketException("Ticket $id introuvable.");
+        $ticket = $this->tickets->findById($id);
+        if (!$ticket || empty($this->rights($ticket)[$action])) {
+            throw new TicketException('Ticket introuvable ou accès refusé.', 403);
         }
-        return true;
+        return $ticket;
+    }
+
+    public function edit(int $id, string $title, string $description, string $priority): void
+    {
+        $ticket = $this->getTicket($id, 'edit');
+        $this->validate(trim($title), trim($description), $priority);
+        $updated = new Ticket($id, trim($title), trim($description), $priority,
+            $ticket->getStatus(), $ticket->getCreator());
+        $this->tickets->update($updated);
+    }
+
+    public function changeStatus(int $id, string $status): void
+    {
+        $ticket = $this->getTicket($id, 'status');
+        if (!in_array($status, self::STATUSES, true)) {
+            throw new TicketException('Statut invalide.');
+        }
+        if ($status === 'closed' && $ticket->getStatus() === 'closed') {
+            throw new TicketException('Ce ticket est déjà fermé.');
+        }
+        $ticket->changeStatus($status);
+        $this->tickets->update($ticket);
+    }
+
+    public function deleteTicket(int $id): void
+    {
+        $this->getTicket($id, 'delete');
+        if (!$this->tickets->delete($id)) {
+            throw new TicketException('Ticket introuvable.');
+        }
     }
 }

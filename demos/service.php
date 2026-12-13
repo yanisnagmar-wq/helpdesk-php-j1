@@ -1,7 +1,7 @@
 <?php
 
 use App\Exceptions\TicketException;
-use App\Services\TicketService;
+use App\Services\MemoryTicketService;
 
 require __DIR__ . '/base.php';
 
@@ -16,7 +16,7 @@ function expectError(callable $action, string $message): void
     throw new RuntimeException("Erreur attendue — $message");
 }
 
-$service = new TicketService($repo);
+$service = new MemoryTicketService($repo);
 $t = $service->createTicket('Ordinateur en panne', 'Le poste ne démarre plus.', $user);
 check($service->getTicket(1) === $t && $t->getStatus() === 'ouvert', 'Création et consultation');
 check($t->getCreator() === $user, 'Demandeur associé');

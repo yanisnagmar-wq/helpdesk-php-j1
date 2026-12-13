@@ -2,42 +2,51 @@
 
 namespace App\Controllers;
 
-use App\Entities\User;
-use App\Exceptions\TicketException;
 use App\Services\TicketService;
+use App\Exceptions\TicketException;
 
 class TicketController
 {
-    public function __construct(private TicketService $ticketService)
+    public function __construct(private TicketService $service)
     {
     }
 
     public function index(): array
     {
-        return $this->ticketService->getAllTickets();
+        return $this->service->getAllTickets();
     }
 
     public function show(int $id): array
     {
-        return $this->respond(fn() => $this->ticketService->getTicket($id));
+        $ticket = $this->service->getTicket($id);
+        return [$ticket, $this->service->rights($ticket)];
     }
 
-    public function create(string $title, string $description, ?User $user): array
+    public function submit(array $data): int
     {
-        return $this->respond(fn() => $this->ticketService->createTicket($title, $description, $user));
-    }
-
-    public function close(int $id): array
-    {
-        return $this->respond(fn() => $this->ticketService->closeTicket($id));
-    }
-
-    private function respond(callable $action): array
-    {
-        try {
-            return ['ticket' => $action()];
-        } catch (TicketException $error) {
-            return ['error' => $error->getMessage()];
+        $value = fn($key) => is_string($data[$key] ?? null) ? $data[$key] : '';
+        $action = $value('action');
+        if ($action === 'create') {
+            return $this->service->createTicket($value('title'), $value('description'), $value('priority'));
         }
+
+        $id = filter_var($value('id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (!$id) {
+            throw new TicketException('Identifiant invalide.');
+        }
+        switch ($action) {
+            case 'edit':
+                $this->service->edit($id, $value('title'), $value('description'), $value('priority'));
+                break;
+            case 'status':
+                $this->service->changeStatus($id, $value('status'));
+                break;
+            case 'delete':
+                $this->service->deleteTicket($id);
+                return 0;
+            default:
+                throw new TicketException('Action inconnue.');
+        }
+        return $id;
     }
 }

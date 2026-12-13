@@ -1,11 +1,11 @@
 <?php
 
-use App\Controllers\TicketController;
-use App\Services\TicketService;
+use App\Controllers\MemoryTicketController;
+use App\Services\MemoryTicketService;
 
 require __DIR__ . '/base.php';
 
-$controller = new TicketController(new TicketService($repo));
+$controller = new MemoryTicketController(new MemoryTicketService($repo));
 check($controller->index() === [], 'Liste vide');
 $t = $controller->create('Wi-Fi', 'Connexion impossible', $user)['ticket'];
 check($controller->index() === [$t], 'Création et liste');
